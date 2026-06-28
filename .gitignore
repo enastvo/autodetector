@@ -1,0 +1,26 @@
+# Model weights (large binary files)
+*.weights
+
+# Runtime output
+output/
+classification_log.db
+
+# Archive and old versions
+archive/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Backups
+*.bak*
+*.save
+*.old
+
+# Misc
+out.txt
+
+# Unused model files
+weights/

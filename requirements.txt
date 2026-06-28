@@ -1,0 +1,4 @@
+# Runtime dependencies for detector.py
+# OpenCV is compiled from source with CUDA support — not available via pip on Jetson
+# numpy must match the version compatible with your compiled OpenCV build
+numpy==1.15.4
