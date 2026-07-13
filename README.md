@@ -21,6 +21,52 @@ Real-time object detection service running on an NVIDIA Jetson Nano. Uses YOLOv4
 6. A background thread deletes saved images older than 24 hours at 2 AM daily
 7. The terminal displays live backend (GPU/CPU), FPS, inference time, last 5 detections, and top 5 classes in the past 24 hours
 
+## Event flow
+
+```mermaid
+flowchart TD
+    CAM["/dev/video0\nCamera"] -->|raw frames| CT
+
+    subgraph Jetson Nano
+        CT["CaptureThread\n(dedicated thread)"]
+        CT -->|"bounded Queue (4 frames)"| CTRL
+
+        CTRL["Controller loop"]
+        CTRL -->|"resize → 416×416"| YOLO
+
+        YOLO["YOLOv4-tiny\nCUDA / GPU backend"]
+        YOLO -->|raw boxes + scores| NMS
+
+        NMS{"conf > 0.5\nNMS filter"}
+        NMS -->|no detections| CTRL
+        NMS -->|detections| ANNO
+
+        ANNO["Annotate frame"]
+        ANNO --> SAVE["Save JPEG\noutput/"]
+        ANNO --> DB["Log to SQLite\nclassification_log.db"]
+        ANNO --> CLS{"class?"}
+
+        CLS -->|person| RSPARK["sparkle_red"]
+        CLS -->|dog| GSPARK["sparkle_green"]
+        CLS -->|other| CTRL
+
+        CLEAN["Cleanup thread\n2 AM daily"]
+        CLEAN -->|"delete images > 24 h"| SAVE
+    end
+
+    RSPARK -->|"TCP 10.0.0.85:65432"| SRV
+    GSPARK -->|"TCP 10.0.0.85:65432"| SRV
+
+    subgraph Pi Zero
+        SRV["pi_led_server.py\n(per-connection thread)"]
+        SRV --> ANIM["sparkle animation\n(animation thread)"]
+        ANIM --> LED["WS2812B strip\n144 LEDs"]
+
+        TCHECK["Timeout checker\nevery 0.5 s"]
+        TCHECK -->|"idle > 5 s"| OFF["LEDs off"]
+    end
+```
+
 ## Repository layout
 
 ```
