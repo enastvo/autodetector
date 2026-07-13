@@ -146,7 +146,7 @@ def main():
         srv.bind(("0.0.0.0", args.port))
         srv.listen()
         log.info("LED server listening on port %d (%d pixels, idle timeout %.0fs)",
-                 args.port, args.num_pixels, args.timeout)
+                 args.port, args.pixels, args.timeout)
         while True:
             conn, addr = srv.accept()
             threading.Thread(
