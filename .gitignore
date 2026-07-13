@@ -1,5 +1,6 @@
-# Model weights (large binary files)
+# Model weights — yolov4-tiny.weights (~23 MB) is tracked; larger files excluded
 *.weights
+!yolov4-tiny.weights
 
 # Runtime output
 output/
